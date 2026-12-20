@@ -42,7 +42,7 @@ public static class ArchiveEngine
     {
         if (_initialized) return;
         var dll = Path.Combine(AppContext.BaseDirectory, "7z.dll");
-        if (!File.Exists(dll)) throw new FileNotFoundException("Не найден движок 7z.dll", dll);
+        if (!File.Exists(dll)) throw new FileNotFoundException("7z.dll engine not found", dll);
         SevenZipBase.SetLibraryPath(dll);
         _initialized = true;
     }
@@ -295,11 +295,11 @@ public static class ArchiveEngine
                     if (res == OpResult.WrongPassword || (e.Encrypted && res is OpResult.DataError or OpResult.CrcError)) wrongPassword = true;
                     failure ??= $"{e.Path}: " + res switch
                     {
-                        OpResult.UnsupportedMethod => "неподдерживаемый метод сжатия",
-                        OpResult.CrcError => "ошибка CRC",
-                        OpResult.DataError => "ошибка данных",
-                        OpResult.UnexpectedEnd => "неожиданный конец архива",
-                        OpResult.WrongPassword => "неверный пароль",
+                        OpResult.UnsupportedMethod => "unsupported compression method",
+                        OpResult.CrcError => "CRC error",
+                        OpResult.DataError => "data error",
+                        OpResult.UnexpectedEnd => "unexpected end of archive",
+                        OpResult.WrongPassword => "wrong password",
                         _ => res.ToString(),
                     };
                     return;
@@ -324,8 +324,8 @@ public static class ArchiveEngine
                 int hr = arc.Extract(indices, indices == null ? uint.MaxValue : (uint)indices.Length, 0, cb);
                 if (cb.Error != null) throw cb.Error;
                 sink.Token.ThrowIfCancellationRequested();
-                if (wrongPassword) throw new WrongPasswordException("Неверный пароль");
-                if (hr != Hr.S_OK && failure == null) failure = $"код ошибки 0x{hr:X8}";
+                if (wrongPassword) throw new WrongPasswordException("Wrong password");
+                if (hr != Hr.S_OK && failure == null) failure = $"error code 0x{hr:X8}";
             });
         }
         finally
@@ -333,7 +333,7 @@ public static class ArchiveEngine
             if (current != null) { current.Dispose(); TryDelete(currentPath!); }
         }
         foreach (var (d, t) in dirTimes) try { Directory.SetLastWriteTime(d, t); } catch { }
-        if (failure != null) throw new IOException("Извлечение завершено с ошибками: " + failure);
+        if (failure != null) throw new IOException("Extraction finished with errors: " + failure);
         sink.Report(1);
         return written;
     }
@@ -348,7 +348,7 @@ public static class ArchiveEngine
             var tmp = TempDir();
             try
             {
-                sink.SetStage("Распаковка внешнего слоя…");
+                sink.SetStage("Unpacking outer layer…");
                 Extract(model, tmp, null, "", OverwriteMode.Overwrite, new ScaledSink(sink, 0, 0.4));
                 var inner = Directory.GetFiles(tmp).FirstOrDefault();
                 if (inner != null)
@@ -358,7 +358,7 @@ public static class ArchiveEngine
                         var tar = Open(inner);
                         if (tar.Format == InArchiveFormat.Tar)
                         {
-                            sink.SetStage("Извлечение файлов…");
+                            sink.SetStage("Extracting files…");
                             return Extract(tar, destDir, null, "", mode, new ScaledSink(sink, 0.4, 0.6));
                         }
                     }
@@ -412,7 +412,7 @@ public static class ArchiveEngine
     {
         Init();
         var dict = BuildFileDictionary(sources, "", sink.Token);
-        if (dict.Count == 0) throw new InvalidOperationException("Нет файлов для добавления.");
+        if (dict.Count == 0) throw new InvalidOperationException("No files to add.");
         var outDir = Path.GetDirectoryName(Path.GetFullPath(o.OutPath))!;
         Directory.CreateDirectory(outDir);
         if (File.Exists(o.OutPath)) File.Delete(o.OutPath);
@@ -427,9 +427,9 @@ public static class ArchiveEngine
                     var baseName = Path.GetFileNameWithoutExtension(o.OutPath);
                     if (!baseName.EndsWith(".tar", StringComparison.OrdinalIgnoreCase)) baseName += ".tar";
                     var tarPath = Path.Combine(tmp, baseName);
-                    sink.SetStage("Упаковка в TAR…");
+                    sink.SetStage("Packing into TAR…");
                     RunCompressor(MakeCompressor(OutArchiveFormat.Tar, 0, o), dict, tarPath, null, new ScaledSink(sink, 0, 0.3));
-                    sink.SetStage("Сжатие…");
+                    sink.SetStage("Compressing…");
                     var fmt = o.Format switch { "tar.gz" => OutArchiveFormat.GZip, "tar.xz" => OutArchiveFormat.XZ, _ => OutArchiveFormat.BZip2 };
                     RunCompressor(MakeCompressor(fmt, o.Level, o), new Dictionary<string, string?> { [Path.GetFileName(tarPath)] = tarPath }, o.OutPath, null, new ScaledSink(sink, 0.3, 0.7));
                 }
@@ -439,7 +439,7 @@ public static class ArchiveEngine
             case "gz": case "xz": case "bz2":
             {
                 var files = dict.Where(kv => kv.Value != null).ToList();
-                if (files.Count != 1) throw new InvalidOperationException("Форматы GZ/XZ/BZ2 сжимают только один файл. Выберите tar.gz / tar.xz или 7z.");
+                if (files.Count != 1) throw new InvalidOperationException("GZ/XZ/BZ2 can compress only a single file. Choose tar.gz / tar.xz or 7z.");
                 var fmt = o.Format switch { "gz" => OutArchiveFormat.GZip, "xz" => OutArchiveFormat.XZ, _ => OutArchiveFormat.BZip2 };
                 RunCompressor(MakeCompressor(fmt, o.Level, o), new Dictionary<string, string?> { [files[0].Key] = files[0].Value }, o.OutPath, null, sink);
                 break;
@@ -474,7 +474,7 @@ public static class ArchiveEngine
     /// <summary>Adds files into an existing archive under the given folder.</summary>
     public static void Add(ArchiveModel model, IReadOnlyList<string> sources, string folderInArchive, IProgressSink sink)
     {
-        if (!model.CanModify || model.OutFormat == null) throw new NotSupportedException("Этот формат нельзя изменять. Поддерживаются 7z, zip, tar, wim.");
+        if (!model.CanModify || model.OutFormat == null) throw new NotSupportedException("This format cannot be modified. Supported: 7z, zip, tar, wim.");
         var dict = BuildFileDictionary(sources, NormalizeEntryPath(folderInArchive), sink.Token);
         var o = new CreateOptions { Level = 5, Password = model.Password };
         var c = MakeCompressor(model.OutFormat.Value, model.Format == InArchiveFormat.Tar ? 0 : 5, o);
@@ -487,7 +487,7 @@ public static class ArchiveEngine
 
     public static void Delete(ArchiveModel model, IEnumerable<int> indexes, IProgressSink sink)
     {
-        if (!model.CanModify) throw new NotSupportedException("Этот формат нельзя изменять. Поддерживаются 7z, zip, tar, wim.");
+        if (!model.CanModify) throw new NotSupportedException("This format cannot be modified. Supported: 7z, zip, tar, wim.");
         Init();
         var c = new SevenZipCompressor { EventSynchronization = EventSynchronizationStrategy.AlwaysSynchronous, ArchiveFormat = model.OutFormat!.Value };
         c.Compressing += (_, e) => sink.Report(e.PercentDone / 100.0);
@@ -498,7 +498,7 @@ public static class ArchiveEngine
 
     public static void Rename(ArchiveModel model, ArchiveNode node, string newName, IProgressSink sink)
     {
-        if (!model.CanModify) throw new NotSupportedException("Этот формат нельзя изменять.");
+        if (!model.CanModify) throw new NotSupportedException("This format cannot be modified.");
         Init();
         var parent = node.Parent?.FullPath ?? "";
         var newFull = parent.Length == 0 ? newName : parent + "\\" + newName;
@@ -506,7 +506,7 @@ public static class ArchiveEngine
         foreach (var n in new[] { node }.Concat(node.Descendants()))
             if (n.Entry != null)
                 map[n.Entry.Index] = (newFull + n.FullPath[node.FullPath.Length..]).Replace('\\', '/');
-        if (map.Count == 0) throw new InvalidOperationException("Пустую виртуальную папку нельзя переименовать.");
+        if (map.Count == 0) throw new InvalidOperationException("An empty virtual folder cannot be renamed.");
         var c = new SevenZipCompressor { EventSynchronization = EventSynchronizationStrategy.AlwaysSynchronous, ArchiveFormat = model.OutFormat!.Value };
         c.Compressing += (_, e) => sink.Report(e.PercentDone / 100.0);
         c.ModifyArchive(model.FilePath, map, model.Password ?? "");

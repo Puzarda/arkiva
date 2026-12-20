@@ -100,11 +100,11 @@ public static class Icons
 
 public static class Fmt
 {
-    static readonly string[] Units = { "Б", "КБ", "МБ", "ГБ", "ТБ" };
+    static readonly string[] Units = { "B", "KB", "MB", "GB", "TB" };
 
     public static string Size(ulong bytes)
     {
-        if (bytes < 1024) return bytes + " Б";
+        if (bytes < 1024) return bytes + " B";
         double v = bytes; int u = 0;
         while (v >= 1024 && u < Units.Length - 1) { v /= 1024; u++; }
         return v.ToString(v < 10 ? "0.##" : v < 100 ? "0.#" : "0") + " " + Units[u];

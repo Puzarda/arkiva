@@ -28,7 +28,7 @@ static class Program
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) =>
-            MessageBox.Show("Произошла ошибка:\n" + e.Exception.Message, "Arkiva", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("An error occurred:\n" + e.Exception.Message, "Arkiva", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
 
         var verb = args.Length > 0 && args[0].StartsWith("--") ? args[0].ToLowerInvariant() : "";
@@ -74,7 +74,7 @@ static class Program
                     var fmt = verb == "--add-7z" ? "7z" : "zip";
                     var o = new CreateOptions { Format = fmt, Level = 5, OutPath = AddDialog.SuggestName(files, fmt) };
                     if (File.Exists(o.OutPath)) o.OutPath = ArchiveEngine.UniqueName(o.OutPath);
-                    ProgressForm.Run(null, "Сжатие: " + Path.GetFileName(o.OutPath), sink => ArchiveEngine.Create(o, files, sink), standalone: true);
+                    ProgressForm.Run(null, "Compressing: " + Path.GetFileName(o.OutPath), sink => ArchiveEngine.Create(o, files, sink), standalone: true);
                     return 0;
                 }
             }

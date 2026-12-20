@@ -1,6 +1,6 @@
 ﻿; Arkiva installer (Inno Setup 6)
 #define AppName "Arkiva"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppExe "Arkiva.exe"
 
 [Setup]
@@ -32,13 +32,12 @@ LicenseFile=License.txt
 MinVersion=10.0.17763
 
 [Languages]
-Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "assoc"; Description: "Открывать архивы (7z, rar, tar, gz, xz и др.) в Arkiva по умолчанию"; GroupDescription: "Интеграция с Windows:"
-Name: "contextmenu"; Description: "Пункты в контекстном меню Проводника и «Отправить»"; GroupDescription: "Интеграция с Windows:"
+Name: "assoc"; Description: "Open archives (7z, rar, tar, gz, xz and more) with Arkiva by default"; GroupDescription: "Windows integration:"
+Name: "contextmenu"; Description: "Explorer context menu and 'Send to' items"; GroupDescription: "Windows integration:"
 
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -46,12 +45,12 @@ Source: "License.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autoprograms}\{#AppName} — интеграция с Windows"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"
+Name: "{autoprograms}\{#AppName} - Windows integration"; Filename: "{app}\{#AppExe}"; Parameters: "--settings"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
 ; Registration is per user (HKCU); runasoriginaluser keeps it on the right account when installed elevated.
-Filename: "{app}\{#AppExe}"; Parameters: "--register {code:RegisterArgs}"; Flags: runasoriginaluser waituntilterminated; StatusMsg: "Интеграция с Проводником…"
+Filename: "{app}\{#AppExe}"; Parameters: "--register {code:RegisterArgs}"; Flags: runasoriginaluser waituntilterminated; StatusMsg: "Integrating with Explorer..."
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [UninstallRun]

@@ -34,7 +34,7 @@ public static class ShellIntegration
             app.SetValue("SendTo", sendTo ? 1 : 0);
             using var cap = app.CreateSubKey("Capabilities");
             cap.SetValue("ApplicationName", "Arkiva");
-            cap.SetValue("ApplicationDescription", "Быстрый архиватор: 7z, ZIP, RAR, TAR, GZ, XZ, ISO, 3MF и другие");
+            cap.SetValue("ApplicationDescription", "Fast archiver: 7z, ZIP, RAR, TAR, GZ, XZ, ISO, 3MF and more");
             cap.SetValue("ApplicationIcon", exe + ",0");
             using var fa = cap.CreateSubKey("FileAssociations");
             foreach (var e in exts) fa.SetValue(e, ProgId(e));
@@ -52,13 +52,13 @@ public static class ShellIntegration
 
         foreach (var e in exts)
         {
-            var desc = Formats.Associable.FirstOrDefault(x => x.Ext == e).Description ?? "Архив";
+            var desc = Formats.Associable.FirstOrDefault(x => x.Ext == e).Description ?? "Archive";
             using (var p = hkcu.CreateSubKey($@"{Classes}\{ProgId(e)}"))
             {
                 p.SetValue("", desc);
                 p.SetValue("FriendlyTypeName", desc);
                 using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", exe + ",0");
-                using (var op = p.CreateSubKey(@"shell\open")) op.SetValue("", "Открыть в Arkiva");
+                using (var op = p.CreateSubKey(@"shell\open")) op.SetValue("", "Open in Arkiva");
                 using (var c = p.CreateSubKey(@"shell\open\command")) c.SetValue("", $"{Q(exe)} {Q("%1")}");
             }
             using (var ek = hkcu.CreateSubKey($@"{Classes}\{e}"))
@@ -91,24 +91,24 @@ public static class ShellIntegration
             root.SetValue("Icon", exe + ",0");
             root.SetValue("SubCommands", "");
             root.SetValue("MultiSelectModel", "Player");
-            AddVerb(root, "01add", "Добавить в архив…", exe, "--add");
-            AddVerb(root, "02add7z", "Добавить в «имя.7z»", exe, "--add-7z");
-            AddVerb(root, "03addzip", "Добавить в «имя.zip»", exe, "--add-zip");
+            AddVerb(root, "01add", "Add to archive…", exe, "--add");
+            AddVerb(root, "02add7z", "Add to \"name.7z\"", exe, "--add-7z");
+            AddVerb(root, "03addzip", "Add to \"name.zip\"", exe, "--add-zip");
         }
         // Archive menu, only for archive types (SystemFileAssociations works regardless of default handler)
         var all = Formats.Associable.Select(a => a.Ext).Concat(Formats.ZipFamily).Concat(archiveExts).Distinct();
         foreach (var e in all)
         {
             using var root = hkcu.CreateSubKey($@"{Classes}\SystemFileAssociations\{e}\shell\{MenuArchive}");
-            root.SetValue("MUIVerb", "Arkiva — распаковать");
+            root.SetValue("MUIVerb", "Arkiva — extract");
             root.SetValue("Icon", exe + ",0");
             root.SetValue("SubCommands", "");
             root.SetValue("MultiSelectModel", "Player");
-            AddVerb(root, "01open", "Открыть архив", exe, "--open");
-            AddVerb(root, "02here", "Извлечь здесь", exe, "--extract-here");
-            AddVerb(root, "03smart", "Извлечь в папку «имя\\»", exe, "--extract-smart");
-            AddVerb(root, "04dialog", "Извлечь…", exe, "--extract-dialog");
-            AddVerb(root, "05test", "Проверить архив", exe, "--test");
+            AddVerb(root, "01open", "Open archive", exe, "--open");
+            AddVerb(root, "02here", "Extract here", exe, "--extract-here");
+            AddVerb(root, "03smart", "Extract to \"name\\\"", exe, "--extract-smart");
+            AddVerb(root, "04dialog", "Extract…", exe, "--extract-dialog");
+            AddVerb(root, "05test", "Test archive", exe, "--test");
         }
     }
 
@@ -198,7 +198,7 @@ public static class ShellIntegration
         return (exts, (k?.GetValue("ContextMenu") as int? ?? 1) == 1, (k?.GetValue("SendTo") as int? ?? 1) == 1);
     }
 
-    static string SendToPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "Arkiva (добавить в архив).lnk");
+    static string SendToPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "Arkiva (add to archive).lnk");
 
     static void CreateSendTo(string exe)
     {
@@ -207,15 +207,23 @@ public static class ShellIntegration
             var t = Type.GetTypeFromProgID("WScript.Shell");
             if (t == null) return;
             dynamic sh = Activator.CreateInstance(t)!;
+            try { File.Delete(LegacySendToPath); } catch { }
             dynamic lnk = sh.CreateShortcut(SendToPath);
             lnk.TargetPath = exe;
             lnk.Arguments = "--add";
             lnk.IconLocation = exe + ",0";
-            lnk.Description = "Добавить выбранные файлы в архив";
+            lnk.Description = "Add the selected files to an archive";
             lnk.Save();
         }
         catch { }
     }
 
-    static void RemoveSendTo() { try { File.Delete(SendToPath); } catch { } }
+    // Shortcut name used by Arkiva 1.0.0 (Russian UI); removed so upgrades do not leave a duplicate.
+    static string LegacySendToPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), "Arkiva (\u0434\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0432 \u0430\u0440\u0445\u0438\u0432).lnk");
+
+    static void RemoveSendTo()
+    {
+        try { File.Delete(SendToPath); } catch { }
+        try { File.Delete(LegacySendToPath); } catch { }
+    }
 }

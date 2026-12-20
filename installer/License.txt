@@ -1,5 +1,5 @@
-﻿Arkiva 1.0
-==========
+﻿Arkiva 1.0.1
+============
 
 Arkiva is a free, open-source archiver for Windows.
 Arkiva source code license: MIT (Copyright (c) 2026 Arkiva contributors).

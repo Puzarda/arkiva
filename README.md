@@ -48,8 +48,6 @@ Download `Arkiva-Setup-*.exe` from [Releases](https://github.com/Puzarda/arkiva/
 
 Windows 10/11 does not let applications make themselves the default handler for `.zip` and `.3mf`. Arkiva is listed under *Open with* and *Settings → Default apps*, where you can pick it. On Windows 11 the Arkiva menu entries live under *Show more options* (Shift+F10).
 
-> The application interface is currently in Russian.
-
 ## Command line
 
 ```

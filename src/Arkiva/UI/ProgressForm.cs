@@ -12,8 +12,8 @@ public sealed class ProgressForm : Form, IProgressSink
     readonly Label _item = new() { AutoSize = false, Dock = DockStyle.Top, Height = 22, AutoEllipsis = true, ForeColor = SystemColors.GrayText };
     readonly ProgressBar _bar = new() { Dock = DockStyle.Top, Height = 20, Maximum = 1000, Style = ProgressBarStyle.Continuous };
     readonly Label _stats = new() { AutoSize = false, Dock = DockStyle.Top, Height = 24 };
-    readonly Button _cancel = new() { Text = "Отмена" };
-    readonly Button _background = new() { Text = "В фоне" };
+    readonly Button _cancel = new() { Text = "Cancel" };
+    readonly Button _background = new() { Text = "Background" };
     readonly Stopwatch _sw = new();
     readonly Action<IProgressSink> _work;
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 200 };
@@ -37,7 +37,7 @@ public sealed class ProgressForm : Form, IProgressSink
         body.Controls.Add(_stage);
         Controls.Add(body);
         Controls.Add(Ui.Buttons(_cancel, _background));
-        _cancel.Click += (_, _) => { _cts.Cancel(); _cancel.Enabled = false; _stage.Text = "Отмена…"; };
+        _cancel.Click += (_, _) => { _cts.Cancel(); _cancel.Enabled = false; _stage.Text = "Cancelling…"; };
         _background.Click += (_, _) =>
         {
             try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
@@ -77,9 +77,9 @@ public sealed class ProgressForm : Form, IProgressSink
         _bar.Value = (int)(f * 1000);
         _item.Text = _currentItem ?? "";
         var el = _sw.Elapsed;
-        var text = $"Прошло: {Fmt.Duration(el)}";
+        var text = $"Elapsed: {Fmt.Duration(el)}";
         if (f > 0.01 && el.TotalSeconds > 1)
-            text += $"     Осталось: {Fmt.Duration(TimeSpan.FromSeconds(el.TotalSeconds / f * (1 - f)))}";
+            text += $"     Remaining: {Fmt.Duration(TimeSpan.FromSeconds(el.TotalSeconds / f * (1 - f)))}";
         text += $"     {f * 100:0}%";
         _stats.Text = text;
         Native.TaskbarProgress(Handle, f);
@@ -116,17 +116,17 @@ public static class PasswordDialog
     public static string? Ask(IWin32Window? owner, string archiveName, bool retry)
     {
         using var f = new Form();
-        Ui.Prepare(f, "Введите пароль");
+        Ui.Prepare(f, "Enter password");
         if (owner == null) f.StartPosition = FormStartPosition.CenterScreen;
         var grid = Ui.Grid(1);
-        var label = new Label { AutoSize = true, MaximumSize = new Size(380, 0), Text = (retry ? "Неверный пароль. " : "") + $"Архив «{archiveName}» защищён паролем:" };
+        var label = new Label { AutoSize = true, MaximumSize = new Size(380, 0), Text = (retry ? "Wrong password. " : "") + $"Archive \"{archiveName}\" is password protected:" };
         if (retry) label.ForeColor = Color.Firebrick;
         var box = new TextBox { Width = 380, UseSystemPasswordChar = true };
-        var show = new CheckBox { Text = "Показать пароль", AutoSize = true };
+        var show = new CheckBox { Text = "Show password", AutoSize = true };
         show.CheckedChanged += (_, _) => box.UseSystemPasswordChar = !show.Checked;
         grid.Controls.Add(label); grid.Controls.Add(box); grid.Controls.Add(show);
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         f.Controls.Add(grid); f.Controls.Add(Ui.Buttons(cancel, ok));
         f.AcceptButton = ok; f.CancelButton = cancel;
         f.AutoSize = true; f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -139,17 +139,17 @@ public static class OverwriteDialog
     public static OverwriteAnswer Ask(IWin32Window owner, string path, ArchiveEntry incoming)
     {
         using var f = new Form();
-        Ui.Prepare(f, "Подтверждение замены файла");
+        Ui.Prepare(f, "Confirm file replace");
         var existing = new FileInfo(path);
         var grid = Ui.Grid(1);
-        grid.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(460, 0), Text = $"Файл уже существует:\n{path}" });
+        grid.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(460, 0), Text = $"The file already exists:\n{path}" });
         grid.Controls.Add(new Label { AutoSize = true, Margin = new Padding(3, 10, 3, 3),
-            Text = $"Существующий:  {Fmt.Size((ulong)existing.Length)},  {existing.LastWriteTime:g}\nИз архива:          {Fmt.Size(incoming.Size)},  {incoming.Modified:g}" });
+            Text = $"Existing:       {Fmt.Size((ulong)existing.Length)},  {existing.LastWriteTime:g}\nFrom archive:  {Fmt.Size(incoming.Size)},  {incoming.Modified:g}" });
         var result = OverwriteAnswer.Cancel;
         Button B(string t, OverwriteAnswer a) { var b = new Button { Text = t }; b.Click += (_, _) => { result = a; f.Close(); }; return b; }
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(10) };
-        foreach (var b in new[] { B("Да", OverwriteAnswer.Yes), B("Да для всех", OverwriteAnswer.YesAll), B("Нет", OverwriteAnswer.No),
-                     B("Нет для всех", OverwriteAnswer.NoAll), B("Переименовать", OverwriteAnswer.Rename), B("Отмена", OverwriteAnswer.Cancel) })
+        foreach (var b in new[] { B("Yes", OverwriteAnswer.Yes), B("Yes to all", OverwriteAnswer.YesAll), B("No", OverwriteAnswer.No),
+                     B("No to all", OverwriteAnswer.NoAll), B("Rename", OverwriteAnswer.Rename), B("Cancel", OverwriteAnswer.Cancel) })
         { b.AutoSize = true; b.MinimumSize = new Size(70, 30); buttons.Controls.Add(b); }
         f.Controls.Add(grid); f.Controls.Add(buttons);
         f.AutoSize = true; f.AutoSizeMode = AutoSizeMode.GrowAndShrink;

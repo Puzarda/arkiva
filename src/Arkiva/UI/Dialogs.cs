@@ -9,7 +9,7 @@ public sealed class AddDialog : Form
 {
     static readonly string[] FormatList = { "7z", "zip", "tar", "tar.gz", "tar.xz", "tar.bz2", "gz", "xz", "bz2", "wim" };
     static readonly (string Name, int Level)[] Levels =
-        { ("Без сжатия", 0), ("Скоростной", 1), ("Быстрый", 3), ("Нормальный", 5), ("Максимальный", 7), ("Ультра", 9) };
+        { ("Store", 0), ("Fastest", 1), ("Fast", 3), ("Normal", 5), ("Maximum", 7), ("Ultra", 9) };
 
     readonly TextBox _path = new() { Width = 380 };
     readonly ComboBox _format = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
@@ -17,17 +17,17 @@ public sealed class AddDialog : Form
     readonly ComboBox _method = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
     readonly NumericUpDown _threads = new() { Minimum = 1, Maximum = 256, Width = 70 };
     readonly ComboBox _volume = new() { Width = 140 };
-    readonly CheckBox _solid = new() { Text = "Непрерывный архив (лучше сжатие)", AutoSize = true };
+    readonly CheckBox _solid = new() { Text = "Solid archive (better compression)", AutoSize = true };
     readonly TextBox _pass = new() { Width = 230, UseSystemPasswordChar = true };
     readonly TextBox _pass2 = new() { Width = 230, UseSystemPasswordChar = true };
-    readonly CheckBox _encNames = new() { Text = "Шифровать имена файлов", AutoSize = true };
-    readonly CheckBox _delete = new() { Text = "Удалить исходные файлы после упаковки (в корзину)", AutoSize = true };
+    readonly CheckBox _encNames = new() { Text = "Encrypt file names", AutoSize = true };
+    readonly CheckBox _delete = new() { Text = "Delete source files after packing (to Recycle Bin)", AutoSize = true };
 
     public CreateOptions Options { get; } = new();
 
     public AddDialog(IReadOnlyList<string> sources)
     {
-        Ui.Prepare(this, "Добавить в архив");
+        Ui.Prepare(this, "Add to archive");
         if (Owner == null) StartPosition = FormStartPosition.CenterScreen;
         var s = AppSettings.Current;
         var grid = Ui.Grid(3);
@@ -38,25 +38,25 @@ public sealed class AddDialog : Form
             if (extra != null) grid.Controls.Add(extra); else grid.SetColumnSpan(c, 2);
         }
         var browse = new Button { Text = "…", Width = 34, Height = 26 };
-        Row("Архив:", _path, browse);
+        Row("Archive:", _path, browse);
         _format.Items.AddRange(FormatList);
         foreach (var l in Levels) _level.Items.Add(l.Name);
-        Row("Формат:", _format);
-        Row("Уровень сжатия:", _level);
-        Row("Метод:", _method);
-        Row("Потоков CPU:", _threads);
+        Row("Format:", _format);
+        Row("Compression level:", _level);
+        Row("Method:", _method);
+        Row("CPU threads:", _threads);
         _volume.Items.AddRange(new object[] { "", "10M", "100M", "700M", "1G", "4092M" });
-        Row("Разбить на тома:", _volume);
+        Row("Split into volumes:", _volume);
         grid.Controls.Add(new Label()); grid.Controls.Add(_solid); grid.SetColumnSpan(_solid, 2);
-        var showPass = new CheckBox { Text = "Показать", AutoSize = true };
+        var showPass = new CheckBox { Text = "Show", AutoSize = true };
         showPass.CheckedChanged += (_, _) => { _pass.UseSystemPasswordChar = _pass2.UseSystemPasswordChar = !showPass.Checked; };
-        Row("Пароль:", _pass, showPass);
-        Row("Повтор пароля:", _pass2);
+        Row("Password:", _pass, showPass);
+        Row("Confirm password:", _pass2);
         grid.Controls.Add(new Label()); grid.Controls.Add(_encNames); grid.SetColumnSpan(_encNames, 2);
         grid.Controls.Add(new Label()); grid.Controls.Add(_delete); grid.SetColumnSpan(_delete, 2);
 
         var ok = new Button { Text = "OK" };
-        var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         Controls.Add(grid); Controls.Add(Ui.Buttons(cancel, ok));
         AcceptButton = ok; CancelButton = cancel;
         AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -76,7 +76,7 @@ public sealed class AddDialog : Form
         browse.Click += (_, _) =>
         {
             using var d = new SaveFileDialog { FileName = Path.GetFileName(_path.Text), InitialDirectory = Path.GetDirectoryName(_path.Text), OverwritePrompt = false,
-                Filter = "Все файлы|*.*" };
+                Filter = "All files|*.*" };
             if (d.ShowDialog(this) == DialogResult.OK) _path.Text = d.FileName;
         };
         ok.Click += (_, _) => Accept();
@@ -122,7 +122,7 @@ public sealed class AddDialog : Form
             baseName = Directory.Exists(first) ? Path.GetFileName(first) : Path.GetFileNameWithoutExtension(first);
         else
             baseName = Path.GetFileName(dir);
-        if (string.IsNullOrEmpty(baseName)) baseName = "Архив";
+        if (string.IsNullOrEmpty(baseName)) baseName = "Archive";
         return Path.Combine(dir, baseName + Ext(fmt));
     }
 
@@ -131,14 +131,14 @@ public sealed class AddDialog : Form
         // When the password is shown in clear text the repeat field is optional.
         if (_pass.Enabled && _pass.UseSystemPasswordChar && _pass.Text != _pass2.Text)
         {
-            Ui.Error(this, "Пароли не совпадают."); return;
+            Ui.Error(this, "Passwords do not match."); return;
         }
         var vol = Fmt.ParseSize(_volume.Text);
-        if (vol == null) { Ui.Error(this, "Неверный размер тома. Пример: 100M, 4G."); return; }
+        if (vol == null) { Ui.Error(this, "Invalid volume size. Example: 100M, 4G."); return; }
         var path = _path.Text.Trim();
         if (path.Length == 0) return;
-        try { path = Path.GetFullPath(path); } catch { Ui.Error(this, "Неверный путь к архиву."); return; }
-        if (File.Exists(path) && MessageBox.Show(this, $"Файл {Path.GetFileName(path)} уже существует. Заменить?", "Arkiva",
+        try { path = Path.GetFullPath(path); } catch { Ui.Error(this, "Invalid archive path."); return; }
+        if (File.Exists(path) && MessageBox.Show(this, $"{Path.GetFileName(path)} already exists. Replace it?", "Arkiva",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
         Options.OutPath = path;
@@ -168,7 +168,7 @@ public sealed class AddDialog : Form
         using var d = new AddDialog(sources);
         if (d.ShowDialog(owner) != DialogResult.OK) return null;
         var o = d.Options;
-        return ProgressForm.Run(owner, "Сжатие: " + Path.GetFileName(o.OutPath), sink => ArchiveEngine.Create(o, sources, sink)) ? o.OutPath : null;
+        return ProgressForm.Run(owner, "Compressing: " + Path.GetFileName(o.OutPath), sink => ArchiveEngine.Create(o, sources, sink)) ? o.OutPath : null;
     }
 }
 
@@ -177,7 +177,7 @@ public sealed class ExtractDialog : Form
     readonly TextBox _dest = new() { Width = 400 };
     readonly ComboBox _overwrite = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     readonly TextBox _pass = new() { Width = 220, UseSystemPasswordChar = true };
-    readonly CheckBox _open = new() { Text = "Открыть папку после извлечения", AutoSize = true };
+    readonly CheckBox _open = new() { Text = "Open folder after extraction", AutoSize = true };
     public string Destination => _dest.Text.Trim();
     public OverwriteMode Mode => (OverwriteMode)_overwrite.SelectedIndex;
     public string? Password => _pass.Text.Length > 0 ? _pass.Text : null;
@@ -185,19 +185,19 @@ public sealed class ExtractDialog : Form
 
     public ExtractDialog(string suggestedDest, bool needsPassword)
     {
-        Ui.Prepare(this, "Извлечь");
+        Ui.Prepare(this, "Extract");
         var grid = Ui.Grid(3);
         var browse = new Button { Text = "…", Width = 34, Height = 26 };
-        grid.Controls.Add(Ui.Label("Распаковать в:")); grid.Controls.Add(_dest); grid.Controls.Add(browse);
-        _overwrite.Items.AddRange(new object[] { "Спрашивать", "Заменять без запроса", "Пропускать существующие", "Переименовывать новые" });
+        grid.Controls.Add(Ui.Label("Extract to:")); grid.Controls.Add(_dest); grid.Controls.Add(browse);
+        _overwrite.Items.AddRange(new object[] { "Ask", "Overwrite without asking", "Skip existing files", "Rename new files" });
         _overwrite.SelectedIndex = 0;
-        grid.Controls.Add(Ui.Label("Перезапись:")); grid.Controls.Add(_overwrite); grid.SetColumnSpan(_overwrite, 2);
-        grid.Controls.Add(Ui.Label("Пароль:")); grid.Controls.Add(_pass); grid.SetColumnSpan(_pass, 2);
-        _pass.PlaceholderText = needsPassword ? "архив зашифрован" : "если требуется";
+        grid.Controls.Add(Ui.Label("Overwrite:")); grid.Controls.Add(_overwrite); grid.SetColumnSpan(_overwrite, 2);
+        grid.Controls.Add(Ui.Label("Password:")); grid.Controls.Add(_pass); grid.SetColumnSpan(_pass, 2);
+        _pass.PlaceholderText = needsPassword ? "archive is encrypted" : "if required";
         grid.Controls.Add(new Label()); grid.Controls.Add(_open); grid.SetColumnSpan(_open, 2);
         _open.Checked = AppSettings.Current.OpenFolderAfterExtract;
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         Controls.Add(grid); Controls.Add(Ui.Buttons(cancel, ok));
         AcceptButton = ok; CancelButton = cancel;
         AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -214,24 +214,24 @@ public sealed class ExtractDialog : Form
 public sealed class SettingsForm : Form
 {
     readonly CheckedListBox _list = new() { Width = 360, Height = 300, CheckOnClick = true, MultiColumn = true, ColumnWidth = 170 };
-    readonly CheckBox _menu = new() { Text = "Пункты Arkiva в контекстном меню Проводника", AutoSize = true };
-    readonly CheckBox _sendTo = new() { Text = "Ярлык в меню «Отправить»", AutoSize = true };
-    readonly CheckBox _default = new() { Text = "Сделать Arkiva программой по умолчанию для отмеченных типов (где возможно)", AutoSize = true, Checked = true };
+    readonly CheckBox _menu = new() { Text = "Arkiva items in the Explorer context menu", AutoSize = true };
+    readonly CheckBox _sendTo = new() { Text = "Shortcut in the \"Send to\" menu", AutoSize = true };
+    readonly CheckBox _default = new() { Text = "Make Arkiva the default app for the checked types (where possible)", AutoSize = true, Checked = true };
 
     public SettingsForm()
     {
-        Ui.Prepare(this, "Настройки интеграции");
+        Ui.Prepare(this, "Integration settings");
         var (exts, menu, sendTo) = ShellIntegration.Current();
         var grid = Ui.Grid(1);
-        grid.Controls.Add(new Label { Text = "Ассоциировать Arkiva с типами файлов:", AutoSize = true });
+        grid.Controls.Add(new Label { Text = "Associate Arkiva with file types:", AutoSize = true });
         foreach (var (ext, desc) in Formats.Associable)
             _list.Items.Add($"{ext}  — {desc}", exts.Contains(ext));
         _list.Width = 560;
         grid.Controls.Add(_list);
         var row = new FlowLayoutPanel { AutoSize = true };
-        var all = new Button { Text = "Выбрать все", AutoSize = true };
-        var none = new Button { Text = "Снять все", AutoSize = true };
-        var winDefaults = new Button { Text = "Приложения по умолчанию Windows…", AutoSize = true };
+        var all = new Button { Text = "Select all", AutoSize = true };
+        var none = new Button { Text = "Clear all", AutoSize = true };
+        var winDefaults = new Button { Text = "Windows default apps…", AutoSize = true };
         all.Click += (_, _) => { for (int i = 0; i < _list.Items.Count; i++) _list.SetItemChecked(i, true); };
         none.Click += (_, _) => { for (int i = 0; i < _list.Items.Count; i++) _list.SetItemChecked(i, false); };
         winDefaults.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:defaultapps") { UseShellExecute = true }); } catch { } };
@@ -242,12 +242,12 @@ public sealed class SettingsForm : Form
         grid.Controls.Add(new Label
         {
             AutoSize = true, MaximumSize = new Size(560, 0), ForeColor = SystemColors.GrayText,
-            Text = "Windows 10/11 не позволяет программам самим менять выбранную пользователем программу по умолчанию " +
-                   "(например, для .zip или .3mf). Arkiva появится в «Открыть с помощью» и в «Приложениях по умолчанию» — выберите её там.\n" +
-                   "В Windows 11 пункты Arkiva находятся в «Показать дополнительные параметры» (Shift+F10).",
+            Text = "Windows 10/11 does not let applications change the user's default app by themselves " +
+                   "(for example, for .zip or .3mf). Arkiva appears under \"Open with\" and in \"Default apps\" — choose it there.\n" +
+                   "On Windows 11 the Arkiva items are under \"Show more options\" (Shift+F10).",
         });
-        var ok = new Button { Text = "Применить", DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = "Apply", DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         Controls.Add(grid); Controls.Add(Ui.Buttons(cancel, ok));
         AcceptButton = ok; CancelButton = cancel;
         AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -259,7 +259,7 @@ public sealed class SettingsForm : Form
             try
             {
                 ShellIntegration.Register(selected, _menu.Checked, _sendTo.Checked, _default.Checked);
-                MessageBox.Show(this, "Настройки интеграции применены.", "Arkiva", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Integration settings applied.", "Arkiva", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { Ui.Error(this, ex.Message); }
         };

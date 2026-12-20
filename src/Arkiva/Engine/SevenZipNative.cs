@@ -270,7 +270,7 @@ static class SevenZipNative
             ulong maxCheck = 1 << 23;
             hr = archive.Open(stream, ref maxCheck, openCb);
             if (hr != Hr.S_OK)
-                throw new IOException(openCb.PasswordRequested ? "Неверный пароль" : "Не удалось открыть архив (повреждён или неподдерживаемый формат)");
+                throw new IOException(openCb.PasswordRequested ? "Wrong password" : "Cannot open archive (damaged or unsupported format)");
             body(archive);
         }
         finally

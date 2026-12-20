@@ -17,14 +17,14 @@ public static class Formats
     /// <summary>Extensions offered for file association (main archive types).</summary>
     public static readonly (string Ext, string Description)[] Associable =
     {
-        (".7z", "Архив 7-Zip"), (".zip", "Архив ZIP"), (".rar", "Архив RAR"),
-        (".tar", "Архив TAR"), (".gz", "Архив GZip"), (".tgz", "Архив TAR.GZ"),
-        (".bz2", "Архив BZip2"), (".tbz2", "Архив TAR.BZ2"), (".xz", "Архив XZ"), (".txz", "Архив TAR.XZ"),
-        (".lzma", "Архив LZMA"), (".zst", "Архив Zstandard"), (".cab", "Архив CAB"), (".iso", "Образ диска ISO"),
-        (".wim", "Образ WIM"), (".arj", "Архив ARJ"), (".lzh", "Архив LZH"), (".cpio", "Архив CPIO"),
-        (".rpm", "Пакет RPM"), (".deb", "Пакет DEB"), (".z", "Архив Z"), (".vhd", "Диск VHD"),
-        (".3mf", "3D-модель 3MF"), (".jar", "Архив Java"), (".apk", "Пакет Android"), (".cbz", "Комикс CBZ"), (".cbr", "Комикс CBR"),
-        (".epub", "Книга EPUB"), (".nupkg", "Пакет NuGet"),
+        (".7z", "7-Zip archive"), (".zip", "ZIP archive"), (".rar", "RAR archive"),
+        (".tar", "TAR archive"), (".gz", "GZip archive"), (".tgz", "TAR.GZ archive"),
+        (".bz2", "BZip2 archive"), (".tbz2", "TAR.BZ2 archive"), (".xz", "XZ archive"), (".txz", "TAR.XZ archive"),
+        (".lzma", "LZMA archive"), (".zst", "Zstandard archive"), (".cab", "CAB archive"), (".iso", "ISO disc image"),
+        (".wim", "WIM image"), (".arj", "ARJ archive"), (".lzh", "LZH archive"), (".cpio", "CPIO archive"),
+        (".rpm", "RPM package"), (".deb", "DEB package"), (".z", "Z archive"), (".vhd", "VHD disk"),
+        (".3mf", "3MF 3D model"), (".jar", "Java archive"), (".apk", "Android package"), (".cbz", "CBZ comic"), (".cbr", "CBR comic"),
+        (".epub", "EPUB book"), (".nupkg", "NuGet package"),
     };
 
     /// <summary>Extensions associated by default (those Windows normally has no handler for, plus .zip/.3mf as "open with").</summary>

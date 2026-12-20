@@ -75,25 +75,25 @@ public sealed class MainForm : Form
     void BuildMenu()
     {
         var menu = new MenuStrip();
-        var file = new ToolStripMenuItem("&Файл");
-        file.DropDownItems.Add(Item("Открыть архив…", Keys.Control | Keys.O, (_, _) => OpenArchiveDialog()));
-        file.DropDownItems.Add(Item("Создать архив из файлов…", Keys.Control | Keys.N, (_, _) => CreateFromDialog()));
-        file.DropDownItems.Add(Item("Закрыть архив", Keys.Control | Keys.W, (_, _) => CloseArchive()));
+        var file = new ToolStripMenuItem("&File");
+        file.DropDownItems.Add(Item("Open archive…", Keys.Control | Keys.O, (_, _) => OpenArchiveDialog()));
+        file.DropDownItems.Add(Item("Create archive from files…", Keys.Control | Keys.N, (_, _) => CreateFromDialog()));
+        file.DropDownItems.Add(Item("Close archive", Keys.Control | Keys.W, (_, _) => CloseArchive()));
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(Item("Выход", Keys.Alt | Keys.F4, (_, _) => Close()));
-        var cmd = new ToolStripMenuItem("&Команды");
-        cmd.DropDownItems.Add(Item("Добавить…", Keys.Alt | Keys.A, (_, _) => CmdAdd()));
-        cmd.DropDownItems.Add(Item("Извлечь…", Keys.Alt | Keys.E, (_, _) => CmdExtract()));
-        cmd.DropDownItems.Add(Item("Проверить", Keys.Alt | Keys.T, (_, _) => CmdTest()));
-        cmd.DropDownItems.Add(Item("Удалить", Keys.Delete, (_, _) => CmdDelete(), showShortcut: true));
-        cmd.DropDownItems.Add(Item("Переименовать", Keys.F2, (_, _) => CmdRename()));
+        file.DropDownItems.Add(Item("Exit", Keys.Alt | Keys.F4, (_, _) => Close()));
+        var cmd = new ToolStripMenuItem("&Commands");
+        cmd.DropDownItems.Add(Item("Add…", Keys.Alt | Keys.A, (_, _) => CmdAdd()));
+        cmd.DropDownItems.Add(Item("Extract…", Keys.Alt | Keys.E, (_, _) => CmdExtract()));
+        cmd.DropDownItems.Add(Item("Test", Keys.Alt | Keys.T, (_, _) => CmdTest()));
+        cmd.DropDownItems.Add(Item("Delete", Keys.Delete, (_, _) => CmdDelete(), showShortcut: true));
+        cmd.DropDownItems.Add(Item("Rename", Keys.F2, (_, _) => CmdRename()));
         cmd.DropDownItems.Add(new ToolStripSeparator());
-        cmd.DropDownItems.Add(Item("Свойства", Keys.Alt | Keys.Enter, (_, _) => CmdInfo()));
-        cmd.DropDownItems.Add(Item("Обновить", Keys.F5, (_, _) => Reload()));
-        var tools = new ToolStripMenuItem("&Сервис");
-        tools.DropDownItems.Add(Item("Интеграция с Windows…", Keys.None, (_, _) => { using var f = new SettingsForm(); f.ShowDialog(this); }));
-        var help = new ToolStripMenuItem("&Справка");
-        help.DropDownItems.Add(Item("О программе", Keys.F1, (_, _) => About()));
+        cmd.DropDownItems.Add(Item("Properties", Keys.Alt | Keys.Enter, (_, _) => CmdInfo()));
+        cmd.DropDownItems.Add(Item("Refresh", Keys.F5, (_, _) => Reload()));
+        var tools = new ToolStripMenuItem("&Tools");
+        tools.DropDownItems.Add(Item("Windows integration…", Keys.None, (_, _) => { using var f = new SettingsForm(); f.ShowDialog(this); }));
+        var help = new ToolStripMenuItem("&Help");
+        help.DropDownItems.Add(Item("About", Keys.F1, (_, _) => About()));
         menu.Items.AddRange(new ToolStripItem[] { file, cmd, tools, help });
         MainMenuStrip = menu;
         Controls.Add(menu);
@@ -124,14 +124,14 @@ public sealed class MainForm : Form
             _tools.Items.Add(b);
             _cmd[key] = b;
         }
-        B("add", "Добавить", '\uE710', Color.FromArgb(16, 124, 16), CmdAdd);
-        B("extract", "Извлечь", '\uE896', Color.FromArgb(0, 103, 192), CmdExtract);
-        B("test", "Проверить", '\uE73E', Color.FromArgb(0, 140, 140), CmdTest);
+        B("add", "Add", '\uE710', Color.FromArgb(16, 124, 16), CmdAdd);
+        B("extract", "Extract", '\uE896', Color.FromArgb(0, 103, 192), CmdExtract);
+        B("test", "Test", '\uE73E', Color.FromArgb(0, 140, 140), CmdTest);
         _tools.Items.Add(new ToolStripSeparator());
-        B("delete", "Удалить", '\uE74D', Color.FromArgb(196, 43, 28), CmdDelete);
-        B("info", "Свойства", '\uE946', Color.FromArgb(90, 90, 90), CmdInfo);
+        B("delete", "Delete", '\uE74D', Color.FromArgb(196, 43, 28), CmdDelete);
+        B("info", "Properties", '\uE946', Color.FromArgb(90, 90, 90), CmdInfo);
         _tools.Items.Add(new ToolStripSeparator());
-        B("settings", "Интеграция", '\uE713', Color.FromArgb(90, 90, 90), () => { using var f = new SettingsForm(); f.ShowDialog(this); });
+        B("settings", "Integration", '\uE713', Color.FromArgb(90, 90, 90), () => { using var f = new SettingsForm(); f.ShowDialog(this); });
         Controls.Add(_tools);
     }
 
@@ -143,7 +143,7 @@ public sealed class MainForm : Form
         int px = LogicalToDeviceUnits(18);
         var up = new Button { Image = Icons.Glyph('\uE74A', Color.FromArgb(60, 60, 60), px), Width = LogicalToDeviceUnits(30), Height = LogicalToDeviceUnits(26), FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 0, 4, 0) };
         up.FlatAppearance.BorderSize = 0;
-        new ToolTip().SetToolTip(up, "Вверх (Backspace)");
+        new ToolTip().SetToolTip(up, "Up (Backspace)");
         up.Click += (_, _) => GoUp();
         _address.Dock = DockStyle.Fill;
         _address.Font = new Font("Segoe UI", 10f);
@@ -154,7 +154,7 @@ public sealed class MainForm : Form
             var p = _address.Text.Trim().Trim('"');
             if (Directory.Exists(p)) ShowFolder(p);
             else if (File.Exists(p)) OpenPath(p);
-            else Ui.Error(this, "Путь не найден.");
+            else Ui.Error(this, "Path not found.");
         };
         bar.Controls.Add(up, 0, 0);
         bar.Controls.Add(_address, 1, 0);
@@ -165,7 +165,7 @@ public sealed class MainForm : Form
     {
         Icons.Init(LogicalToDeviceUnits(16));
         _list.SmallImageList = Icons.Small;
-        string[] cols = { "Имя", "Размер", "Изменён", "Тип", "CRC" };
+        string[] cols = { "Name", "Size", "Modified", "Type", "CRC" };
         int[] widths = { 380, 110, 150, 150, 90 };
         var saved = AppSettings.Current.ColumnWidths;
         for (int i = 0; i < cols.Length; i++)
@@ -185,15 +185,15 @@ public sealed class MainForm : Form
         DragDrop += (_, e) => { if (e.Data!.GetData(DataFormats.FileDrop) is string[] files) DropIn(files); };
 
         var ctx = new ContextMenuStrip();
-        ctx.Items.Add("Открыть", null, (_, _) => ActivateSelected());
-        ctx.Items.Add("Извлечь…", null, (_, _) => CmdExtract());
-        ctx.Items.Add("Добавить в архив…", null, (_, _) => CmdAdd());
-        ctx.Items.Add("Проверить", null, (_, _) => CmdTest());
+        ctx.Items.Add("Open", null, (_, _) => ActivateSelected());
+        ctx.Items.Add("Extract…", null, (_, _) => CmdExtract());
+        ctx.Items.Add("Add to archive…", null, (_, _) => CmdAdd());
+        ctx.Items.Add("Test", null, (_, _) => CmdTest());
         ctx.Items.Add(new ToolStripSeparator());
-        ctx.Items.Add("Переименовать", null, (_, _) => CmdRename());
-        ctx.Items.Add("Удалить", null, (_, _) => CmdDelete());
+        ctx.Items.Add("Rename", null, (_, _) => CmdRename());
+        ctx.Items.Add("Delete", null, (_, _) => CmdDelete());
         ctx.Items.Add(new ToolStripSeparator());
-        ctx.Items.Add("Свойства", null, (_, _) => CmdInfo());
+        ctx.Items.Add("Properties", null, (_, _) => CmdInfo());
         _list.ContextMenuStrip = ctx;
     }
 
@@ -242,7 +242,7 @@ public sealed class MainForm : Form
                 string label = d.Name;
                 try { if (d.IsReady) label = $"{d.VolumeLabel} ({d.Name.TrimEnd('\\')})"; } catch { }
                 ulong? free = null; try { if (d.IsReady) free = (ulong)d.TotalFreeSpace; } catch { }
-                rows.Add(new Row { Name = label, IsDir = true, IsDrive = true, FsPath = d.Name, Size = free, Type = "Диск (свободно)", Icon = Icons.For(d.Name, false, d.Name) });
+                rows.Add(new Row { Name = label, IsDir = true, IsDrive = true, FsPath = d.Name, Size = free, Type = "Drive (free space)", Icon = Icons.For(d.Name, false, d.Name) });
             }
         }
         else
@@ -254,7 +254,7 @@ public sealed class MainForm : Form
                 foreach (var d in di.EnumerateDirectories())
                 {
                     if ((d.Attributes & FileAttributes.Hidden) != 0 && (d.Attributes & FileAttributes.System) != 0) continue;
-                    rows.Add(new Row { Name = d.Name, IsDir = true, FsPath = d.FullName, Modified = d.LastWriteTime, Type = "Папка", Icon = Icons.For(d.Name, true) });
+                    rows.Add(new Row { Name = d.Name, IsDir = true, FsPath = d.FullName, Modified = d.LastWriteTime, Type = "Folder", Icon = Icons.For(d.Name, true) });
                 }
                 foreach (var f in di.EnumerateFiles())
                 {
@@ -262,15 +262,15 @@ public sealed class MainForm : Form
                     rows.Add(new Row
                     {
                         Name = f.Name, FsPath = f.FullName, Size = (ulong)f.Length, Modified = f.LastWriteTime,
-                        Type = Formats.LooksLikeArchive(f.Name) ? "Архив " + f.Extension.TrimStart('.').ToUpperInvariant() : f.Extension.TrimStart('.').ToUpperInvariant(),
+                        Type = Formats.LooksLikeArchive(f.Name) ? f.Extension.TrimStart('.').ToUpperInvariant() + " archive" : f.Extension.TrimStart('.').ToUpperInvariant(),
                         Icon = Icons.For(f.Name, false, f.FullName),
                     });
                 }
             }
             catch (Exception ex) { Ui.Error(this, ex.Message); }
         }
-        _address.Text = folder.Length == 0 ? "Этот компьютер" : folder;
-        Text = (folder.Length == 0 ? "Этот компьютер" : folder) + " — Arkiva";
+        _address.Text = folder.Length == 0 ? "This PC" : folder;
+        Text = (folder.Length == 0 ? "This PC" : folder) + " — Arkiva";
         SetRows(rows, select);
         UpdateCommands();
     }
@@ -286,7 +286,7 @@ public sealed class MainForm : Form
             rows.Add(new Row
             {
                 Name = c.Name, IsDir = c.IsDir, Node = c, Size = c.TotalSize, Modified = c.Modified,
-                Type = c.IsDir ? $"Папка ({c.FileCount})" : (c.Entry?.Method ?? "") + (c.Entry?.Encrypted == true ? " 🔒" : ""),
+                Type = c.IsDir ? $"Folder ({c.FileCount})" : (c.Entry?.Method ?? "") + (c.Entry?.Encrypted == true ? " 🔒" : ""),
                 Crc = c.Entry != null && !c.IsDir && c.Entry.Crc != 0 ? c.Entry.Crc.ToString("X8") : "",
                 Icon = Icons.For(c.Name, c.IsDir),
             });
@@ -429,7 +429,7 @@ public sealed class MainForm : Form
         if (error is OperationCanceledException) return false;
         if (error != null)
         {
-            Ui.Error(this, $"Не удалось открыть «{Path.GetFileName(path)}» как архив.\n{Ui.Describe(error)}");
+            Ui.Error(this, $"Cannot open \"{Path.GetFileName(path)}\" as an archive.\n{Ui.Describe(error)}");
             return false;
         }
         model = result;
@@ -440,7 +440,7 @@ public sealed class MainForm : Form
     {
         string? tmp = null;
         var model = _archive!;
-        if (!ProgressForm.Run(this, "Извлечение " + node.Name, sink => tmp = ArchiveEngine.ExtractToTemp(model, new[] { node }, node.Parent?.FullPath ?? "", sink)) || tmp == null)
+        if (!ProgressForm.Run(this, "Extracting " + node.Name, sink => tmp = ArchiveEngine.ExtractToTemp(model, new[] { node }, node.Parent?.FullPath ?? "", sink)) || tmp == null)
             return;
         _tempDirs.Add(tmp);
         var file = Path.Combine(tmp, ArchiveEngine.SafeRelativePath(node.Name));
@@ -520,12 +520,12 @@ public sealed class MainForm : Form
     {
         var sel = Selected();
         ulong size = 0; foreach (var r in sel) size += r.Size ?? 0;
-        _statusLeft.Text = sel.Count > 0 ? $"Выбрано: {sel.Count}  ({Fmt.Size(size)})" : $"Объектов: {_rows.Count(r => !r.IsUp)}";
+        _statusLeft.Text = sel.Count > 0 ? $"Selected: {sel.Count}  ({Fmt.Size(size)})" : $"Items: {_rows.Count(r => !r.IsUp)}";
         if (_archive != null)
         {
             var a = _archive;
             double ratio = a.UnpackedSize > 0 ? 100.0 * a.PackedSize / a.UnpackedSize : 0;
-            _statusRight.Text = $"{Formats.FormatName(a.Format)}  •  {a.Entries.Count(e => !e.IsDir)} файлов  •  {Fmt.Size(a.UnpackedSize)} → {Fmt.Size((ulong)a.PackedSize)} ({ratio:0.#}%)" +
+            _statusRight.Text = $"{Formats.FormatName(a.Format)}  •  {a.Entries.Count(e => !e.IsDir)} files  •  {Fmt.Size(a.UnpackedSize)} → {Fmt.Size((ulong)a.PackedSize)} ({ratio:0.#}%)" +
                                 (a.IsSolid ? "  •  solid" : "") + (a.HasEncrypted ? "  •  🔒" : "");
         }
         else _statusRight.Text = "";
@@ -535,8 +535,8 @@ public sealed class MainForm : Form
     {
         using var d = new OpenFileDialog
         {
-            Title = "Открыть архив",
-            Filter = "Архивы|" + string.Join(";", Formats.Associable.Select(a => "*" + a.Ext).Concat(Formats.ZipFamily.Select(z => "*" + z)).Distinct()) + "|Все файлы|*.*",
+            Title = "Open archive",
+            Filter = "Archives|" + string.Join(";", Formats.Associable.Select(a => "*" + a.Ext).Concat(Formats.ZipFamily.Select(z => "*" + z)).Distinct()) + "|All files|*.*",
             InitialDirectory = _archive == null ? _fsFolder : Path.GetDirectoryName(RootArchive(_archive).FilePath),
         };
         if (d.ShowDialog(this) == DialogResult.OK) OpenPath(d.FileName);
@@ -544,7 +544,7 @@ public sealed class MainForm : Form
 
     void CreateFromDialog()
     {
-        using var d = new OpenFileDialog { Title = "Выберите файлы для архивации", Multiselect = true, InitialDirectory = _fsFolder };
+        using var d = new OpenFileDialog { Title = "Select files to archive", Multiselect = true, InitialDirectory = _fsFolder };
         if (d.ShowDialog(this) != DialogResult.OK) return;
         var result = AddDialog.Run(this, d.FileNames);
         if (result != null) ShowFolder(Path.GetDirectoryName(result)!, Path.GetFileName(result));
@@ -560,8 +560,8 @@ public sealed class MainForm : Form
             if (result != null) ShowFolder(Path.GetDirectoryName(result)!, Path.GetFileName(result));
             return;
         }
-        if (!_archive.CanModify) { Ui.Error(this, "В этот архив нельзя добавлять файлы (поддерживаются 7z, zip, tar, wim)."); return; }
-        using var d = new OpenFileDialog { Title = "Добавить файлы в архив", Multiselect = true };
+        if (!_archive.CanModify) { Ui.Error(this, "Files cannot be added to this archive (supported: 7z, zip, tar, wim)."); return; }
+        using var d = new OpenFileDialog { Title = "Add files to archive", Multiselect = true };
         if (d.ShowDialog(this) == DialogResult.OK) AddToArchive(d.FileNames);
     }
 
@@ -569,7 +569,7 @@ public sealed class MainForm : Form
     {
         var model = _archive!;
         var folder = _archiveFolder;
-        if (ProgressForm.Run(this, "Добавление в " + Path.GetFileName(model.FilePath), sink => ArchiveEngine.Add(model, files, folder, sink)))
+        if (ProgressForm.Run(this, "Adding to " + Path.GetFileName(model.FilePath), sink => ArchiveEngine.Add(model, files, folder, sink)))
             ReopenArchive();
         else ReopenArchive();
     }
@@ -579,8 +579,8 @@ public sealed class MainForm : Form
         if (files.Length == 0) return;
         if (_archive != null)
         {
-            if (!_archive.CanModify) { Ui.Error(this, "В этот архив нельзя добавлять файлы."); return; }
-            if (MessageBox.Show(this, $"Добавить {files.Length} объект(ов) в архив «{Path.GetFileName(_archive.FilePath)}»?", "Arkiva",
+            if (!_archive.CanModify) { Ui.Error(this, "Files cannot be added to this archive."); return; }
+            if (MessageBox.Show(this, $"Add {files.Length} item(s) to archive \"{Path.GetFileName(_archive.FilePath)}\"?", "Arkiva",
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
                 AddToArchive(files);
             return;
@@ -595,7 +595,7 @@ public sealed class MainForm : Form
         if (_archive == null)
         {
             var archives = Selected().Where(r => !r.IsDir && r.FsPath != null).Select(r => r.FsPath!).ToList();
-            if (archives.Count == 0) { Ui.Error(this, "Выберите архив(ы) для извлечения."); return; }
+            if (archives.Count == 0) { Ui.Error(this, "Select archive(s) to extract."); return; }
             ExtractFiles(this, archives, dialog: true);
             ShowFolder(_fsFolder);
             return;
@@ -611,7 +611,7 @@ public sealed class MainForm : Form
         var mode = d.Mode;
         var folder = _archiveFolder;
         List<int>? idx = sel.Count == 0 ? null : sel.SelectMany(r => r.Node!.AllIndexes()).Distinct().ToList();
-        bool ok = ProgressForm.Run(this, "Извлечение: " + Path.GetFileName(model.FilePath), sink =>
+        bool ok = ProgressForm.Run(this, "Extracting: " + Path.GetFileName(model.FilePath), sink =>
         {
             if (idx == null && folder.Length == 0) ArchiveEngine.ExtractAll(model, dest, mode, sink);
             else ArchiveEngine.Extract(model, dest, idx ?? model.Find(folder)!.AllIndexes().ToList(), folder, mode, sink);
@@ -642,7 +642,7 @@ public sealed class MainForm : Form
                 ? (archives.Count == 1 ? baseDest : Path.Combine(baseDest, ArchiveEngine.SmartFolderName(a)))
                 : smart ? Path.Combine(Path.GetDirectoryName(a)!, ArchiveEngine.SmartFolderName(a)) : Path.GetDirectoryName(a)!;
             lastDest = dest;
-            if (!ProgressForm.Run(owner, "Извлечение: " + Path.GetFileName(a), sink =>
+            if (!ProgressForm.Run(owner, "Extracting: " + Path.GetFileName(a), sink =>
                 {
                     var m = ArchiveEngine.Open(a, retry => sink.AskPassword(Path.GetFileName(a), retry));
                     if (password != null) m.Password = password;
@@ -659,19 +659,19 @@ public sealed class MainForm : Form
         foreach (var a in archives)
         {
             bool okResult = false;
-            if (!ProgressForm.Run(owner, "Проверка: " + Path.GetFileName(a), sink =>
+            if (!ProgressForm.Run(owner, "Testing: " + Path.GetFileName(a), sink =>
                 {
                     var m = ArchiveEngine.Open(a, retry => sink.AskPassword(Path.GetFileName(a), retry));
                     okResult = ArchiveEngine.Test(m, sink);
                 }, standalone: owner == null))
             {
-                results.Add($"✖ {Path.GetFileName(a)}: проверка прервана или ошибка");
+                results.Add($"✖ {Path.GetFileName(a)}: test cancelled or failed");
                 continue;
             }
-            results.Add(okResult ? $"✔ {Path.GetFileName(a)}: ошибок не найдено" : $"✖ {Path.GetFileName(a)}: архив повреждён");
+            results.Add(okResult ? $"✔ {Path.GetFileName(a)}: no errors found" : $"✖ {Path.GetFileName(a)}: archive is damaged");
         }
         bool allOk = results.All(r => r.StartsWith('✔'));
-        MessageBox.Show(owner, string.Join("\n", results), "Проверка архива", MessageBoxButtons.OK, allOk ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        MessageBox.Show(owner, string.Join("\n", results), "Archive test", MessageBoxButtons.OK, allOk ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
 
     void CmdTest()
@@ -680,13 +680,13 @@ public sealed class MainForm : Form
         {
             var model = _archive;
             bool okResult = false;
-            if (ProgressForm.Run(this, "Проверка: " + Path.GetFileName(model.FilePath), sink => okResult = ArchiveEngine.Test(model, sink)))
-                MessageBox.Show(this, okResult ? "Ошибок не найдено." : "Архив повреждён или пароль неверен.", "Проверка архива",
+            if (ProgressForm.Run(this, "Testing: " + Path.GetFileName(model.FilePath), sink => okResult = ArchiveEngine.Test(model, sink)))
+                MessageBox.Show(this, okResult ? "No errors found." : "The archive is damaged or the password is wrong.", "Archive test",
                     MessageBoxButtons.OK, okResult ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             return;
         }
         var archives = Selected().Where(r => !r.IsDir && r.FsPath != null).Select(r => r.FsPath!).ToList();
-        if (archives.Count == 0) { Ui.Error(this, "Выберите архив(ы) для проверки."); return; }
+        if (archives.Count == 0) { Ui.Error(this, "Select archive(s) to test."); return; }
         TestFiles(this, archives);
     }
 
@@ -697,7 +697,7 @@ public sealed class MainForm : Form
         if (_archive == null)
         {
             if (sel.Any(r => r.IsDrive)) return;
-            if (MessageBox.Show(this, $"Переместить в корзину объектов: {sel.Count}?", "Удаление", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(this, $"Move {sel.Count} item(s) to the Recycle Bin?", "Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             foreach (var r in sel)
             {
                 try
@@ -711,12 +711,12 @@ public sealed class MainForm : Form
             ShowFolder(_fsFolder);
             return;
         }
-        if (!_archive.CanModify) { Ui.Error(this, "Из этого архива нельзя удалять файлы (поддерживаются 7z, zip, tar, wim)."); return; }
-        if (MessageBox.Show(this, $"Удалить из архива объектов: {sel.Count}? Это действие нельзя отменить.", "Удаление из архива",
+        if (!_archive.CanModify) { Ui.Error(this, "Files cannot be deleted from this archive (supported: 7z, zip, tar, wim)."); return; }
+        if (MessageBox.Show(this, $"Delete {sel.Count} item(s) from the archive? This cannot be undone.", "Delete from archive",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         var model = _archive;
         var idx = sel.SelectMany(r => r.Node!.AllIndexes()).Distinct().ToList();
-        ProgressForm.Run(this, "Удаление из архива", sink => ArchiveEngine.Delete(model, idx, sink));
+        ProgressForm.Run(this, "Deleting from archive", sink => ArchiveEngine.Delete(model, idx, sink));
         ReopenArchive();
     }
 
@@ -725,9 +725,9 @@ public sealed class MainForm : Form
         var sel = Selected();
         if (sel.Count != 1 || sel[0].IsDrive) return;
         var r = sel[0];
-        var newName = Prompt("Переименовать", "Новое имя:", r.Name);
+        var newName = Prompt("Rename", "New name:", r.Name);
         if (string.IsNullOrWhiteSpace(newName) || newName == r.Name) return;
-        if (newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) { Ui.Error(this, "Имя содержит недопустимые символы."); return; }
+        if (newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) { Ui.Error(this, "The name contains invalid characters."); return; }
         if (_archive == null)
         {
             try
@@ -739,9 +739,9 @@ public sealed class MainForm : Form
             catch (Exception ex) { Ui.Error(this, ex.Message); }
             return;
         }
-        if (!_archive.CanModify) { Ui.Error(this, "Этот архив нельзя изменять."); return; }
+        if (!_archive.CanModify) { Ui.Error(this, "This archive cannot be modified."); return; }
         var model = _archive;
-        ProgressForm.Run(this, "Переименование", sink => ArchiveEngine.Rename(model, r.Node!, newName, sink));
+        ProgressForm.Run(this, "Renaming", sink => ArchiveEngine.Rename(model, r.Node!, newName, sink));
         ReopenArchive();
     }
 
@@ -754,7 +754,7 @@ public sealed class MainForm : Form
         grid.Controls.Add(new Label { Text = label, AutoSize = true });
         grid.Controls.Add(box);
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         f.Controls.Add(grid); f.Controls.Add(Ui.Buttons(cancel, ok));
         f.AcceptButton = ok; f.CancelButton = cancel;
         f.AutoSize = true; f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -769,11 +769,11 @@ public sealed class MainForm : Form
             var a = _archive;
             double ratio = a.UnpackedSize > 0 ? 100.0 * a.PackedSize / a.UnpackedSize : 0;
             MessageBox.Show(this,
-                $"Архив:\t{a.DisplayPath}\nФормат:\t{Formats.FormatName(a.Format)}\nФайлов:\t{a.Entries.Count(e => !e.IsDir)}\nПапок:\t{a.Root.Descendants().Count(n => n.IsDir)}\n" +
-                $"Размер:\t{Fmt.Size(a.UnpackedSize)} ({Fmt.Exact(a.UnpackedSize)} байт)\nСжатый:\t{Fmt.Size((ulong)a.PackedSize)} ({Fmt.Exact((ulong)a.PackedSize)} байт)\n" +
-                $"Степень:\t{ratio:0.0}%\nНепрерывный:\t{(a.IsSolid ? "да" : "нет")}\nШифрование:\t{(a.HasEncrypted ? "да" : "нет")}\n" +
-                $"Методы:\t{string.Join(", ", a.Entries.Select(e => e.Method).Where(m => m.Length > 0).Distinct().Take(6))}",
-                "Свойства архива", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                $"Archive:\t{a.DisplayPath}\nFormat:\t{Formats.FormatName(a.Format)}\nFiles:\t{a.Entries.Count(e => !e.IsDir)}\nFolders:\t{a.Root.Descendants().Count(n => n.IsDir)}\n" +
+                $"Size:\t{Fmt.Size(a.UnpackedSize)} ({Fmt.Exact(a.UnpackedSize)} bytes)\nPacked:\t{Fmt.Size((ulong)a.PackedSize)} ({Fmt.Exact((ulong)a.PackedSize)} bytes)\n" +
+                $"Ratio:\t{ratio:0.0}%\nSolid:\t{(a.IsSolid ? "yes" : "no")}\nEncrypted:\t{(a.HasEncrypted ? "yes" : "no")}\n" +
+                $"Methods:\t{string.Join(", ", a.Entries.Select(e => e.Method).Where(m => m.Length > 0).Distinct().Take(6))}",
+                "Archive properties", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         var sel = Selected();
@@ -782,15 +782,15 @@ public sealed class MainForm : Form
         {
             var e = n.Entry;
             MessageBox.Show(this,
-                $"Имя:\t{n.FullPath}\nРазмер:\t{Fmt.Size(n.TotalSize)} ({Fmt.Exact(n.TotalSize)} байт)\n" +
-                (n.IsDir ? $"Файлов:\t{n.FileCount}\n" : "") +
-                $"Изменён:\t{n.Modified:g}\n" +
-                (e != null && !n.IsDir ? $"CRC32:\t{e.Crc:X8}\nМетод:\t{e.Method}\nЗашифрован:\t{(e.Encrypted ? "да" : "нет")}\n" : ""),
-                "Свойства", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                $"Name:\t{n.FullPath}\nSize:\t{Fmt.Size(n.TotalSize)} ({Fmt.Exact(n.TotalSize)} bytes)\n" +
+                (n.IsDir ? $"Files:\t{n.FileCount}\n" : "") +
+                $"Modified:\t{n.Modified:g}\n" +
+                (e != null && !n.IsDir ? $"CRC32:\t{e.Crc:X8}\nMethod:\t{e.Method}\nEncrypted:\t{(e.Encrypted ? "yes" : "no")}\n" : ""),
+                "Properties", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         ulong total = 0; foreach (var r in sel) total += r.Size ?? 0;
-        MessageBox.Show(this, $"Объектов: {sel.Count}\nРазмер: {Fmt.Size(total)} ({Fmt.Exact(total)} байт)", "Свойства", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(this, $"Items: {sel.Count}\nSize: {Fmt.Size(total)} ({Fmt.Exact(total)} bytes)", "Properties", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     bool _draggingOut;
@@ -808,7 +808,7 @@ public sealed class MainForm : Form
         var model = _archive;
         var folder = _archiveFolder;
         string? tmp = null;
-        if (!ProgressForm.Run(this, "Подготовка файлов…", sink => tmp = ArchiveEngine.ExtractToTemp(model, sel.Select(r => r.Node!).ToList(), folder, sink)) || tmp == null) return;
+        if (!ProgressForm.Run(this, "Preparing files…", sink => tmp = ArchiveEngine.ExtractToTemp(model, sel.Select(r => r.Node!).ToList(), folder, sink)) || tmp == null) return;
         _tempDirs.Add(tmp);
         var items = sel.Select(r => Path.Combine(tmp, ArchiveEngine.SafeRelativePath(r.Name))).Where(p => File.Exists(p) || Directory.Exists(p)).ToArray();
         if (items.Length == 0) return;
@@ -820,12 +820,12 @@ public sealed class MainForm : Form
     void About()
     {
         MessageBox.Show(this,
-            $"Arkiva {Application.ProductVersion.Split('+')[0]}\nБыстрый архиватор для Windows.\n\n" +
-            "Открывает: 7z, ZIP, RAR/RAR5, TAR, GZ, BZ2, XZ, LZMA, CAB, ISO, UDF, WIM, ARJ, LZH, CPIO, RPM, DEB, DMG, VHD, MSI, CHM,\n" +
-            "а также контейнеры на основе ZIP: 3MF, JAR, APK, DOCX/XLSX/PPTX, EPUB, NUPKG, CBZ и др.\n" +
-            "Создаёт: 7z, ZIP, TAR, TAR.GZ, TAR.XZ, TAR.BZ2, GZ, XZ, BZ2, WIM.\n\n" +
-            "Движок сжатия: 7-Zip (7z.dll), © Igor Pavlov, лицензия GNU LGPL + unRAR restriction.",
-            "О программе", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            $"Arkiva {Application.ProductVersion.Split('+')[0]}\nA fast archiver for Windows.\n\n" +
+            "Opens: 7z, ZIP, RAR/RAR5, TAR, GZ, BZ2, XZ, LZMA, CAB, ISO, UDF, WIM, ARJ, LZH, CPIO, RPM, DEB, DMG, VHD, MSI, CHM,\n" +
+            "plus ZIP-based containers: 3MF, JAR, APK, DOCX/XLSX/PPTX, EPUB, NUPKG, CBZ and more.\n" +
+            "Creates: 7z, ZIP, TAR, TAR.GZ, TAR.XZ, TAR.BZ2, GZ, XZ, BZ2, WIM.\n\n" +
+            "Compression engine: 7-Zip (7z.dll), © Igor Pavlov, GNU LGPL license + unRAR restriction.",
+            "About Arkiva", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
