@@ -1,0 +1,22 @@
+﻿Arkiva 1.0
+==========
+
+Arkiva — бесплатный архиватор для Windows с открытым исходным кодом.
+Лицензия кода Arkiva: MIT (Copyright (c) 2026 Arkiva contributors).
+
+Программа предоставляется «как есть», без каких-либо гарантий.
+
+Сторонние компоненты
+--------------------
+
+1. 7-Zip (файл 7z.dll) — движок сжатия и распаковки.
+   Copyright (C) 1999-2026 Igor Pavlov.
+   Лицензия: GNU LGPL 2.1 или новее, с ограничением unRAR
+   (код распаковки RAR нельзя использовать для создания архиватора RAR).
+   Исходный код: https://www.7-zip.org
+
+2. SevenZipSharp (Squid-Box.SevenZipSharp) — обёртка .NET для 7z.dll.
+   Лицензия: GNU LGPL 3.0.
+   Исходный код: https://github.com/squid-box/SevenZipSharp
+
+3. .NET Runtime — Copyright (c) .NET Foundation and Contributors, лицензия MIT.
