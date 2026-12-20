@@ -1,53 +1,70 @@
+<div align="center">
+
+<img src="src/Arkiva/Assets/arkiva.png" width="96" alt="Arkiva logo">
+
 # Arkiva
 
-Быстрый архиватор для Windows с файловым менеджером, интеграцией в Проводник и установщиком.
-Сжатие и распаковка — на движке 7-Zip (`7z.dll`), интерфейс и логика — на C# / .NET 10 (WinForms).
+**A fast, open-source archiver for Windows**
 
-![license: MIT](https://img.shields.io/badge/license-MIT-blue)
+Built on the 7-Zip engine, with an archive file manager, Explorer integration and a one-click installer.
 
-## Возможности
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Puzarda/arkiva?label=release)](https://github.com/Puzarda/arkiva/releases/latest)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 
-- **Открывает:** 7z, ZIP, RAR / RAR5, TAR, GZ, BZ2, XZ, LZMA, CAB, ISO, UDF, WIM, ARJ, LZH, CPIO, RPM, DEB, DMG, VHD, MSI, CHM, многотомные архивы (`.7z.001`, `.part1.rar`).
-- **Контейнеры на основе ZIP:** 3MF, JAR, APK, DOCX / XLSX / PPTX, ODT, EPUB, NUPKG, VSIX, MSIX, CBZ и др.
-- **Создаёт:** 7z, ZIP (шифрование AES-256), TAR, TAR.GZ, TAR.XZ, TAR.BZ2, GZ, XZ, BZ2, WIM. Пароли, шифрование имён файлов, разбиение на тома.
-- **Работа внутри архива:** просмотр папок, вложенные архивы двойным щелчком, перетаскивание файлов внутрь и наружу, удаление и переименование (7z / zip / tar / wim), проверка целостности.
-- **Проводник:** подменю «Распаковать здесь», «Распаковать в папку «имя\»», «Проверить», «Добавить в архив», «Добавить в «имя.7z» / «имя.zip»»; ярлык в «Отправить»; ассоциации файлов. Выделение нескольких файлов превращается в одну операцию.
-- **Безопасность:** защита от архивов, которые пытаются записать файлы за пределы выбранной папки (zip-slip, абсолютные пути).
+[**Download**](https://github.com/Puzarda/arkiva/releases/latest) · [Features](#features) · [Performance](#performance) · [Building](#building-from-source)
 
-## Скорость
+</div>
 
-- Распаковка идёт напрямую через COM-интерфейсы `7z.dll`: один проход даже для непрерывных (solid) архивов, 600–1200 МБ/с на быстрых данных.
-- Для 7z / LZMA2 размер блока подбирается под число ядер: уровень «Нормальный» примерно в 4 раза быстрее стандартных настроек 7-Zip при архиве больше всего на ~1 %.
+---
 
-| 94 МБ DLL-файлов, 12 потоков | Время | Размер архива |
-|---|---|---|
-| ZIP, нормальный | 2,0 с | 37,4 % |
-| 7z, нормальный | 3,7 с | 26,9 % |
-| 7z, ультра | 3,8 с | 26,6 % |
+## Features
 
-## Установка
+- **Opens** 7z, ZIP, RAR / RAR5, TAR, GZ, BZ2, XZ, LZMA, CAB, ISO, UDF, WIM, ARJ, LZH, CPIO, RPM, DEB, DMG, VHD, MSI, CHM and multi-volume archives (`.7z.001`, `.part1.rar`).
+- **ZIP-based containers:** 3MF, JAR, APK, DOCX / XLSX / PPTX, ODT, EPUB, NUPKG, VSIX, MSIX, CBZ and more.
+- **Creates** 7z, ZIP (AES-256 encryption), TAR, TAR.GZ, TAR.XZ, TAR.BZ2, GZ, XZ, BZ2 and WIM, with passwords, encrypted file names and split volumes.
+- **Works inside archives:** browse folders, open nested archives with a double-click, drag files in and out, delete and rename entries (7z / zip / tar / wim), test integrity.
+- **Explorer integration:** *Extract here*, *Extract to "name\\"*, *Test*, *Add to archive*, *Add to "name.7z" / "name.zip"*, a *Send to* shortcut and file associations. Selecting several files in Explorer produces a single operation.
+- **Safe extraction:** entries that try to escape the destination folder (zip-slip, absolute paths) are kept inside it.
 
-Скачайте `Arkiva-Setup-*.exe` в разделе [Releases](../../releases) и запустите. По умолчанию программа ставится для текущего пользователя, права администратора не нужны.
+## Performance
 
-> Установщик не подписан цифровой подписью, поэтому Windows SmartScreen может показать предупреждение: «Подробнее» → «Выполнить в любом случае».
+- Extraction talks to `7z.dll` directly over its COM interfaces: a single pass even for solid archives, 600–1200 MB/s on fast data.
+- For 7z / LZMA2 the block size is tuned to the number of CPU cores, so the *Normal* level runs about 4× faster than stock 7-Zip settings for roughly 1 % larger output.
 
-Windows 10/11 не позволяет программам самим назначать себя главными для `.zip` и `.3mf`. Arkiva появляется в «Открыть с помощью» и в «Параметры → Приложения по умолчанию», выберите её там. В Windows 11 пункты Arkiva находятся в «Показать дополнительные параметры» (Shift+F10).
+| 94 MB of DLL files, 12 threads | Time | Archive size |
+|---|---:|---:|
+| ZIP, normal | 2.0 s | 37.4 % |
+| 7z, normal | 3.7 s | 26.9 % |
+| 7z, ultra | 3.8 s | 26.6 % |
 
-## Командная строка
+## Installation
+
+Download `Arkiva-Setup-*.exe` from [Releases](https://github.com/Puzarda/arkiva/releases/latest) and run it. By default it installs for the current user and needs no administrator rights.
+
+> [!NOTE]
+> The installer is not code-signed, so Windows SmartScreen may show a warning: click **More info → Run anyway**.
+
+Windows 10/11 does not let applications make themselves the default handler for `.zip` and `.3mf`. Arkiva is listed under *Open with* and *Settings → Default apps*, where you can pick it. On Windows 11 the Arkiva menu entries live under *Show more options* (Shift+F10).
+
+> The application interface is currently in Russian.
+
+## Command line
 
 ```
-Arkiva.exe [архив или папка]
-Arkiva.exe --extract-here  <архивы...>
-Arkiva.exe --extract-smart <архивы...>   распаковать в папку «имя\»
-Arkiva.exe --extract-dialog <архивы...>
-Arkiva.exe --test <архивы...>
-Arkiva.exe --add | --add-7z | --add-zip <файлы...>
+Arkiva.exe [archive or folder]
+Arkiva.exe --extract-here   <archives...>
+Arkiva.exe --extract-smart  <archives...>   extract into a "name\" folder
+Arkiva.exe --extract-dialog <archives...>
+Arkiva.exe --test <archives...>
+Arkiva.exe --add | --add-7z | --add-zip <files...>
 Arkiva.exe --register [--default] | --unregister | --settings
 ```
 
-## Сборка
+## Building from source
 
-Нужны [.NET 10 SDK](https://dotnet.microsoft.com/download) и, для установщика, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and, for the installer, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```powershell
 winget install Microsoft.DotNet.SDK.10
@@ -55,24 +72,24 @@ winget install JRSoftware.InnoSetup
 .\build.ps1 -Test
 ```
 
-Результат: `publish\` (программа) и `dist\Arkiva-Setup-*.exe` (установщик). `7z.dll` скачивается из NuGet автоматически.
+The output is `publish\` (the application) and `dist\Arkiva-Setup-*.exe` (the installer). `7z.dll` is restored from NuGet automatically.
 
-Только тесты движка (создают тестовые архивы во временной папке, ~1 минута):
+Engine tests only (they generate sample archives in a temporary folder, about a minute):
 
 ```powershell
 dotnet run -c Release --project tests\Arkiva.EngineTests
 ```
 
-## Структура
+## Project layout
 
 ```
-src/Arkiva/Engine   движок: открытие, распаковка (прямой COM к 7z.dll), создание и изменение архивов
-src/Arkiva/Shell    интеграция с Windows: ассоциации, контекстное меню, «Отправить»
-src/Arkiva/UI       главное окно, диалоги, окно прогресса
-installer/          скрипт Inno Setup
-tests/              сквозные тесты движка
+src/Arkiva/Engine   engine: opening, extraction (direct COM to 7z.dll), creating and editing archives
+src/Arkiva/Shell    Windows integration: associations, context menu, Send to
+src/Arkiva/UI       main window, dialogs, progress window
+installer/          Inno Setup script
+tests/              end-to-end engine tests
 ```
 
-## Лицензия
+## License
 
-Код Arkiva — [MIT](LICENSE). Сторонние компоненты (7-Zip, SevenZipSharp, .NET) — под своими лицензиями, см. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Arkiva's source code is released under the [MIT License](LICENSE). Third-party components (7-Zip, SevenZipSharp, .NET) keep their own licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

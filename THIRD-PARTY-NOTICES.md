@@ -1,24 +1,24 @@
-# Сторонние компоненты / Third-party notices
+# Third-party notices
 
-Arkiva распространяется под лицензией MIT (см. [LICENSE](LICENSE)).
-В установщик и сборку входят следующие компоненты со своими лицензиями.
+Arkiva is released under the MIT License (see [LICENSE](LICENSE)).
+The build and the installer include the following components, each under its own license.
 
 ## 7-Zip (7z.dll)
 
 - Copyright (C) 1999-2026 Igor Pavlov
-- Лицензия: GNU LGPL 2.1 или новее, с ограничением unRAR (BSD 3-clause для части кода)
-- Ограничение unRAR: код распаковки RAR нельзя использовать для разработки программы, создающей RAR-архивы. Arkiva только читает RAR.
-- Исходный код: <https://www.7-zip.org> · лицензия: <https://www.7-zip.org/license.txt>
-- В сборку попадает из NuGet-пакета [`7z.Libs`](https://www.nuget.org/packages/7z.Libs) (версия 26.6.0, 7-Zip 26.06). Библиотека загружается динамически и может быть заменена пользователем.
+- License: GNU LGPL 2.1 or later, with the unRAR restriction (parts under BSD 3-clause)
+- unRAR restriction: the RAR decompression code may not be used to develop a RAR (WinRAR) compatible archiver. Arkiva only reads RAR archives.
+- Source code: <https://www.7-zip.org> · license: <https://www.7-zip.org/license.txt>
+- Included from the NuGet package [`7z.Libs`](https://www.nuget.org/packages/7z.Libs) (version 26.6.0, 7-Zip 26.06). The library is loaded dynamically and can be replaced by the user.
 
 ## SevenZipSharp
 
-- Пакет [`Squid-Box.SevenZipSharp`](https://github.com/squid-box/SevenZipSharp) 1.6.3.25
-- Лицензия: GNU LGPL 3.0
-- Используется как отдельная заменяемая сборка (`SevenZipSharp.dll`) для чтения списка файлов и создания архивов.
+- Package [`Squid-Box.SevenZipSharp`](https://github.com/squid-box/SevenZipSharp) 1.6.3.25
+- License: GNU LGPL 3.0
+- Used as a separate, replaceable assembly (`SevenZipSharp.dll`) for listing archive contents and creating archives.
 
 ## .NET Runtime
 
 - Copyright (c) .NET Foundation and Contributors
-- Лицензия: MIT · <https://github.com/dotnet/runtime>
-- Входит в установщик (self-contained сборка), отдельная установка .NET не требуется.
+- License: MIT · <https://github.com/dotnet/runtime>
+- Bundled with the installer (self-contained build), so no separate .NET installation is needed.
